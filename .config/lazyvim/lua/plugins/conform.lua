@@ -1,5 +1,21 @@
 local util = require("conform.util")
 
+-- stylua: ignore
+local prettier_configs = {
+  ".prettierrc", ".prettierrc.json", ".prettierrc.yaml", ".prettierrc.yml", ".prettierrc.json5", ".prettierrc.toml",
+  ".prettierrc.js", ".prettierrc.cjs", ".prettierrc.mjs", ".prettierrc.ts", ".prettierrc.cts", ".prettierrc.mts",
+  "prettier.config.js", "prettier.config.cjs", "prettier.config.mjs", "prettier.config.ts", "prettier.config.cts", "prettier.config.mts",
+}
+
+-- In Vite+ projects, `vp fmt` applies the `fmt` block in vite.config.ts. Otherwise a committed prettier
+-- config wins over the personal fallback, so saves match the project's `prettier --write .`.
+local function web(fallback)
+  return function(bufnr)
+    local f = vim.fs.root(bufnr, prettier_configs) and "prettier" or fallback
+    return { "vp_fmt", f, stop_after_first = true }
+  end
+end
+
 return {
   "stevearc/conform.nvim",
   opts = function()
@@ -32,22 +48,25 @@ return {
           end
         end,
         blade = { "blade-formatter", "rustywind" },
-        yaml = { "yamlfix" },
+        yaml = web("yamlfix"),
         python = {
           "ruff_fix",
           "ruff_format",
           "ruff_organize_imports"
         },
-        json = { "biome" },
-        jsonc = { "biome" },
-        json5 = { "biome" },
-        typescriptreact = { "prettier" },
-        typescript = { "prettier" },
-        javascript = { "prettier" },
-        javascriptreact = { "prettier" },
-        css = { "prettier" },
-        html = { "prettier" },
-        go = { "gofmt" },
+        json = web("biome"),
+        jsonc = web("biome"),
+        json5 = web("biome"),
+        markdown = function(bufnr)
+          return vim.fs.root(bufnr, prettier_configs) and { "prettier" } or {}
+        end,
+        typescriptreact = web("prettier"),
+        typescript = web("prettier"),
+        javascript = web("prettier"),
+        javascriptreact = web("prettier"),
+        css = web("prettier"),
+        html = web("prettier"),
+        go = { "goimports" },
         cs = { "csharpier" },
         toml = { "taplo" },
         sql = function()
@@ -65,6 +84,14 @@ return {
       },
       formatters = {
         injected = { options = { ignore_errors = true } },
+        goimports = { prepend_args = { "-local", "app" } },
+        vp_fmt = {
+          command = util.from_node_modules("vp"),
+          args = { "fmt", "--stdin-filepath", "$FILENAME" },
+          stdin = true,
+          cwd = util.root_file({ "vite.config.ts", "vite.config.mts", "vite.config.js" }),
+          require_cwd = true,
+        },
         php = function(bufnr)
           local filename = vim.api.nvim_buf_get_name(bufnr)
           local dir = vim.fs.dirname(filename)

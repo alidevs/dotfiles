@@ -9,6 +9,7 @@ return {
         gopls = {
           settings = {
             gopls = {
+              ["local"] = "app",
               directoryFilters = { "-.git", "-.vscode", "-.idea", "-.vscode-test", "-node_modules", "-tmp", "-**/tmp" },
             },
           },

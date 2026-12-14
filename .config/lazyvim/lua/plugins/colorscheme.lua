@@ -11,7 +11,7 @@ return {
         light = "latte",
         dark = "mocha",
       },
-      transparent_background = not vim.g.neovide,
+      transparent_background = true,
       styles = {                 -- Handles the styles of general hi groups (see `:h highlight-args`):
         comments = { "italic" }, -- Change the style of comments
         conditionals = { "italic" },
@@ -58,8 +58,19 @@ return {
     name = "rose-pine",
     opts = {
       styles = {
-        -- Terminal: bg=NONE lets Ghostty show through. Neovide uses a solid bg + neovide_opacity instead.
-        transparency = not vim.g.neovide,
+        -- bg=NONE lets the terminal background show through.
+        transparency = true,
+      },
+      -- Even with transparency these groups get solid fills that look harsh over the terminal background.
+      highlight_groups = {
+        WinBar = { bg = "NONE" },
+        WinBarNC = { fg = "muted", inherit = false }, -- inherit=false drops rose-pine's blend, which re-adds a fill
+        -- Current line: a slightly darker band than Rex's backdrop (~#2c282d).
+        -- Column guide: a ┃ drawn by virt-column.nvim instead of a fill.
+        CursorLine = { bg = "#221f27" },
+        ColorColumn = { bg = "NONE" },
+        VirtColumn = { fg = "highlight_high" },
+        LspInlayHint = { fg = "muted", inherit = false },
       },
     },
   },
