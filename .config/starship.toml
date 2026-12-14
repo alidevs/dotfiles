@@ -1,67 +1,67 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Named ANSI colours only, so the prompt uses whatever theme Rex is showing
+# (Velvet Dusk in dark, Rose Pine Dawn in light) instead of fixed hex values.
+# ✿ ~/Developer/Tuwaiq/EduQuest  staging !2 ───────── ⎈ tp.safcsp… 󰔟 2s 10:29
+# ❯
 format = """
+[✿ ](bold red)\
 $directory\
 $git_branch\
 $git_status\
 $fill\
 $kubernetes\
 $cmd_duration\
+$time\
 $line_break\
-$character
-"""
+$character"""
 
-palette = "rose-pine"
 add_newline = true
 
 [character]
-success_symbol = " [●](bold rose)"
-error_symbol = " [●](bold love)"
-vimcmd_symbol = " [●](bold foam)"
-vimcmd_replace_one_symbol = " ●"
-vimcmd_replace_symbol = " ●"
-vimcmd_visual_symbol = " ●"
-
+success_symbol = "[❯](bold red)"
+error_symbol = "[✗](bold yellow)"
+vimcmd_symbol = "[❮](bold green)"
+vimcmd_replace_one_symbol = "[❮](bold yellow)"
+vimcmd_replace_symbol = "[❮](bold yellow)"
+vimcmd_visual_symbol = "[❮](bold cyan)"
 
 [directory]
-format = "[ $path ]($style)"
-style = "fg:rose"
-truncation_length = 3
-truncation_symbol = "/"
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "bold white"
+before_repo_root_style = "bright-black"
+repo_root_style = "bold bright-white"
+read_only = " 󰌾"
+read_only_style = "red"
+truncation_length = 4
+truncation_symbol = "…/"
 
 [git_branch]
-format = '[│ ](fg:muted)[$branch ]($style)'
-style = "fg:muted"
+format = "[$symbol$branch]($style) "
+symbol = " "
+style = "cyan"
 
 [git_status]
-format = '[$all_status$ahead_behind ]($style)'
-style = "fg:foam"
-stashed = ''
+format = "([$all_status$ahead_behind]($style) )"
+style = "yellow"
+
+[fill]
+symbol = "─"
+style = "bright-black"
 
 [kubernetes]
 disabled = false
 symbol = "⎈ "
-format = '[ $symbol$context ]($style)'
-style = "fg:pine"
-
-[fill]
-symbol = "─"
-style = "fg:muted"
+format = " [$symbol$context]($style)"
+style = "blue"
 
 [cmd_duration]
 min_time = 1000
-format = '[ $duration]($style) '
-style = "fg:gold"
-show_milliseconds = true
+format = " [󰔠 $duration]($style)"
+style = "yellow"
 
-[palettes.rose-pine]
-overlay = '#26233a'
-muted = '#6e6a86'
-love = '#eb6f92'
-gold = '#f6c177'
-rose = '#ebbcba'
-pine = '#31748f'
-foam = '#9ccfd8'
-iris = '#c4a7e7'
-highlight_low = '#21202e'
-subtle = '#908caa'
+[time]
+disabled = false
+time_format = "%H:%M"
+format = " [$time]($style)"
+style = "bright-black"
