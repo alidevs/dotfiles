@@ -1,9 +1,12 @@
-// Zed settings - LazyVim-flavored
-//
-// Mirrors LazyVim defaults: relative numbers, smartcase, soft wrap,
-// 2-space tabs, 120-col guide, vim leader=space, cursorline, etc.
+// Zed settings — mirrors ~/.config/lazyvim (LazyVim + extras + lua/plugins/*).
 // Docs: https://zed.dev/docs/reference/all-settings
 {
+  "buffer_font_family": "Obel Mono",
+  "icon_theme": {
+    "mode": "light",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
   "sticky_scroll": {
     "enabled": true
   },
@@ -38,30 +41,80 @@
   // ---- Vim ----
   "vim_mode": true,
   "vim": {
-    "use_system_clipboard": "always",
+    "use_system_clipboard": "always", // LazyVim clipboard=unnamedplus
     "leader": "space",
     "use_multiline_find": true,
-    "use_smartcase_find": true,
+    "use_smartcase_find": true, // ignorecase + smartcase
     "highlight_on_yank_duration": 150,
   },
+  "which_key": {
+    "enabled": true, // which-key.nvim
+    "delay_ms": 200,
+  },
 
-  // ---- Editor look & feel (LazyVim parity) ----
+  // ---- Editor look & feel (lua/config/options.lua + LazyVim defaults) ----
+  "theme": {
+    "mode": "dark",
+    "light": "Rosé Pine Dawn", // colorscheme = "rose-pine"
+    "dark": "Rosé Pine"
+  },
+  "theme_overrides": {
+    "Rosé Pine": {
+      "panel.focused_border": "#f6c177", // file-tree cursor outline: Rosé Pine gold (Zed has no fill for the cursor row)
+      // Glass behind the editor: blurred window, deep-black tint (last 2 hex digits = opacity; d1 = 82%).
+      // Raise toward e6 if a light wallpaper greys it; lower (b3) for more glass.
+      "background.appearance": "blurred",
+      "background": "#050407d1",
+      // Editor: fully see-through to the glass.
+      "editor.background": "#00000000",
+      "editor.gutter.background": "#00000000",
+      "editor.active_line.background": "#ffffff14", // current line: visible but translucent (stock solid #1f1d2e)
+      "hint.background": "#ffffff14", // inlay-hint pill: translucent (stock solid #21202e)
+      "toolbar.background": "#00000000",
+      "tab_bar.background": "#00000000",
+      "tab.inactive_background": "#00000000",
+      "tab.active_background": "#1f1d2e99",
+      // Title and status bars sit outside the window tint: own, more solid tint.
+      "title_bar.background": "#0a090ee6",
+      "title_bar.inactive_background": "#0a090ee6",
+      "status_bar.background": "#0a090ee6",
+      // Side panels and terminal: stronger layer so only the editor reads as glass.
+      "panel.background": "#131119cc",
+      "terminal.background": "#131119cc",
+      "syntax": {
+        "hint": { "color": "#908caa", "font_style": "italic" } // inlay hints: Rosé Pine "subtle" grey + italic (readable on glass)
+      }
+    },
+    "Rosé Pine Dawn": {
+      "panel.focused_border": "#907aa9",
+      "syntax": {
+        "hint": { "color": "#9893a5", "font_style": "italic" }
+      }
+    }
+  },
   "ui_font_size": 18,
   "buffer_font_size": 17,
-  "relative_line_numbers": "enabled",
+  "relative_line_numbers": "enabled", // relativenumber
+  "current_line_highlight": "all", // cursorline (line + number)
   "cursor_blink": false,
+  "cursor_animation": {
+    "enabled": true // Neovide-style smear/trail (speed is fixed in Zed: 125 ms)
+  },
   "scroll_beyond_last_line": "off",
-  "vertical_scroll_margin": 8,
-  "soft_wrap": "editor_width", // matches vim.o.wrap = true
-  "tab_size": 2,
+  "vertical_scroll_margin": 4, // LazyVim scrolloff = 4
+  "soft_wrap": "editor_width", // vim.o.wrap = true
+  "tab_size": 2, // LazyVim shiftwidth = 2
   "preferred_line_length": 120,
-  "wrap_guides": [120],
-  "format_on_save": "on",
-  "theme": "Rosé Pine",
+  "wrap_guides": [120], // colorcolumn = 120
+  "format_on_save": "on", // LazyVim autoformat
+  "file_types": {
+    "Shell Script": ["env", "envs"] // vim.filetype.add env/envs -> sh
+  },
 
   // ---- Inlay hints / diagnostics ----
   "inlay_hints": {
     "enabled": true,
+    "show_background": true, // pill behind hints (theme hint.background)
   },
   "diagnostics": {
     "inline": {
@@ -69,7 +122,7 @@
     },
   },
 
-  // ---- Git (LazyVim has gitsigns + inline blame off by default) ----
+  // ---- Git (gitsigns, inline blame off) ----
   "git": {
     "git_gutter": "tracked_files",
     "inline_blame": {
@@ -77,20 +130,19 @@
     },
   },
 
-  // ---- File explorer (no true auto-fit; this is the closest thing) ----
+  // ---- File explorer (neo-tree) ----
   "project_panel": {
     "dock": "left",
-    "default_width": 280, // wider than 240 default; fits most paths
-    "indent_size": 16, // tighter than 20; more room for names
-    "auto_fold_dirs": true, // collapse single-child chains (src/main/java/com/…)
-    "auto_reveal_entries": true, // jump to current file in the tree
-    "sticky_scroll": true, // keep parent dir headers visible
+    "default_width": 280,
+    "indent_size": 16,
+    "auto_fold_dirs": true,
+    "auto_reveal_entries": true,
+    "sticky_scroll": true,
     "scrollbar": {
       "show": "auto",
     },
   },
 
-  // ---- Ex-command aliases (matches LazyVim muscle memory) ----
   "command_aliases": {
     "W": "w",
     "Wq": "wq",
@@ -99,28 +151,132 @@
     "Qa": "qa",
   },
 
-  // ---- Languages ----
+  // LazyVim extras (lazyvim.json) / plugins with a Zed extension.
+  "auto_install_extensions": {
+    "php": true, // lang.php (intelephense)
+    "blade": true,
+    "templ": true,
+    "java": true, // lang.java (jdtls)
+    "prisma": true, // lang.prisma
+    "dockerfile": true, // lang.docker
+    "docker-compose": true,
+    "terraform": true, // lang.terraform
+    "lua": true, // lua_ls (LazyVim default)
+    "toml": true, // lang.toml (taplo)
+    "marksman": true, // lang.markdown
+    "sql": true, // lang.sql
+    "csharp": true, // lang.dotnet / roslyn.nvim
+    "csv": true, // csvview.nvim
+    "log": true, // log-highlight.nvim
+  },
+
+  // ---- Formatters (lua/plugins/conform.lua). Same binaries Mason installed for LazyVim. ----
   "languages": {
     "Python": {
-      "language_servers": ["pyright", "ruff", "!pylsp"],
-      "format_on_save": "on",
-      "wrap_guides": [120],
+      "language_servers": ["ty", "ruff", "!basedpyright", "!pyright", "!pylsp"], // pyright disabled, ty enabled
+      // ruff_fix -> ruff_format -> ruff_organize_imports
       "formatter": [
-        { "code_action": "source.organizeImports.ruff" },
         { "code_action": "source.fixAll.ruff" },
         { "language_server": { "name": "ruff" } },
+        { "code_action": "source.organizeImports.ruff" },
       ],
     },
+    "Go": {
+      // gofmt + go.nvim goimports on save
+      "formatter": [
+        { "code_action": "source.organizeImports" },
+        { "language_server": { "name": "gopls" } },
+      ],
+    },
+    "PHP": {
+      "language_servers": ["intelephense", "!phpactor", "!phptools", "..."], // lazyvim_php_lsp = intelephense
+      // php-cs-fixer if .php-cs-fixer(.dist).php is found upward, else pint
+      "formatter": {
+        "external": { "command": "/Users/ali/.config/zed/bin/php-format", "arguments": ["{buffer_path}"] }
+      },
+    },
+    "Blade": {
+      "formatter": [
+        { "external": { "command": "blade-formatter", "arguments": ["--stdin"] } },
+        { "external": { "command": "rustywind", "arguments": ["--stdin"] } },
+      ],
+    },
+    "YAML": {
+      "formatter": {
+        "external": {
+          "command": "env",
+          "arguments": [
+            "YAMLFIX_SEQUENCE_STYLE=block_style",
+            "YAMLFIX_WHITELINES=1",
+            "YAMLFIX_quote_representation=\"",
+            "YAMLFIX_SECTION_WHITELINES=2",
+            "YAMLFIX_quote_basic_values=true",
+            "YAMLFIX_LINE_LENGTH=120",
+            "/Users/ali/.local/share/lazyvim/mason/bin/yamlfix",
+            "-"
+          ]
+        }
+      },
+    },
+    "JSON": {
+      "formatter": {
+        "external": { "command": "/Users/ali/.local/share/lazyvim/mason/bin/biome", "arguments": ["format", "--stdin-file-path={buffer_path}"] }
+      },
+    },
+    "JSONC": {
+      "formatter": {
+        "external": { "command": "/Users/ali/.local/share/lazyvim/mason/bin/biome", "arguments": ["format", "--stdin-file-path={buffer_path}"] }
+      },
+    },
+    "TypeScript": { "formatter": "prettier" },
+    "TSX": { "formatter": "prettier" },
+    "JavaScript": { "formatter": "prettier" },
+    "CSS": { "formatter": "prettier" },
+    "HTML": { "formatter": "prettier" },
     "CSharp": {
       "language_servers": ["roslyn", "!omnisharp", "..."],
-      "format_on_save": "on",
+      "formatter": {
+        "external": { "command": "/Users/ali/.local/share/lazyvim/mason/bin/csharpier", "arguments": ["format", "--write-stdout"] }
+      },
+    },
+    "Templ": {
+      "formatter": {
+        "external": { "command": "/Users/ali/.local/share/lazyvim/mason/bin/templ", "arguments": ["fmt"] }
+      },
+    },
+    "SQL": {
+      "formatter": {
+        "external": { "command": "sql-formatter", "arguments": ["--language", "mysql"] }
+      },
+    },
+    "Terraform": {
+      "formatter": {
+        "external": { "command": "terraform", "arguments": ["fmt", "-"] }
+      },
     },
   },
+
+  // ---- LSP settings (lua/plugins/lsp.lua, roslyn.lua) ----
   "lsp": {
     "ruff": {
       "initialization_options": {
         "settings": {
           "path": "./pyproject.toml",
+        },
+      },
+    },
+    "gopls": {
+      "initialization_options": {
+        "directoryFilters": ["-.git", "-.vscode", "-.idea", "-.vscode-test", "-node_modules", "-tmp", "-**/tmp"],
+      },
+    },
+    "intelephense": {
+      "settings": {
+        "intelephense": {
+          "files": {
+            "associations": ["*.php", "*.blade.php"],
+            "maxSize": 5000000,
+          },
         },
       },
     },
