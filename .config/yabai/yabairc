@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-set -x
 # ====== Variables =============================
 # NOTE: yabai executes this file with /bin/bash (3.2), which has no
 # associative arrays. Plain variables only.
@@ -35,11 +34,9 @@ yabai -m config mouse_follows_focus on
 # v7: focus_follows_mouse takes off | autofocus | autoraise ("on" is rejected)
 yabai -m config focus_follows_mouse autofocus
 
-yabai -m config window_opacity on
+yabai -m config window_opacity off
 yabai -m config window_shadow float
 
-yabai -m config active_window_opacity 1.0
-yabai -m config normal_window_opacity 0.85
 yabai -m config split_ratio 0.50
 
 yabai -m config auto_balance off
@@ -61,6 +58,12 @@ yabai -m rule --add label="App Store" app="^App Store$" manage=off
 yabai -m rule --add label="Software Update" title="Software Update" manage=off
 yabai -m rule --add label="About This Mac" app="System Information" title="About This Mac" manage=off
 yabai -m rule --add label="Brave PiP" app="^Brave Browser$" title="^Picture in Picture$" manage=off mouse_follows_focus=off
+yabai -m rule --add label="Utilities" app="^(Shottr|1Password|BetterDisplay|Logi Tune|WireGuard|iScreen Shoter|Calculator|Archive Utility)$" manage=off
+yabai -m rule --add label="Finder dialogs" app="^Finder$" title="^(Copy|Move|Connect|.* Info)" manage=off
+# FaceTime: floating, on every space, above other windows, pinned top-right.
+yabai -m rule --add label="FaceTime" app="^FaceTime$" manage=off sticky=on sub-layer=above
+yabai -m signal --add label="facetime_corner_created" event=window_created app="^FaceTime$" action="\$HOME/.config/yabai/facetime-corner.sh"
+yabai -m signal --add label="facetime_corner_resized" event=window_resized app="^FaceTime$" action="\$HOME/.config/yabai/facetime-corner.sh"
 
 # Drop-down terminal: handled at runtime by scratch-term.sh (bound to alt-t in
 # skhd). A creation-time rule can't be used here because Ghostty sets its window
@@ -69,16 +72,15 @@ yabai -m rule --add label="Brave PiP" app="^Brave Browser$" title="^Picture in P
 
 # Apply rules to any already-open windows on (re)load
 yabai -m rule --apply
+"$HOME/.config/yabai/facetime-corner.sh"
 
 # ===== Signals ================================
 yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
 yabai -m signal --add event=window_created action="sketchybar --trigger windows_on_spaces"
 yabai -m signal --add event=window_destroyed action="sketchybar --trigger windows_on_spaces"
+# Closing the last window on a space leaves nothing focused; refocus under mouse or first window.
+yabai -m signal --add event=window_destroyed active=yes action="yabai -m query --windows --window &>/dev/null || yabai -m window --focus mouse &>/dev/null || yabai -m window --focus \$(yabai -m query --windows --space | jq '.[0].id') &>/dev/null"
 
-yabai -m signal --add app='^Ghostty$' event=window_created action='yabai -m space --layout bsp'
-yabai -m signal --add app='^Ghostty$' event=window_destroyed action='yabai -m space --layout bsp'
-
-set +x
 printf "yabai: configuration loaded...\\n"
 
 borders active_color=0xffeb6f92 width=5.0 &

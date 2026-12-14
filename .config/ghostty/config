@@ -2,11 +2,21 @@
 theme = Rose Pine
 term = xterm-ghostty
 
+# command = /opt/homebrew/bin/fish -l -c "/opt/homebrew/bin/tmux new-session -A -s main"
+# shell-integration = fish
+
 selection-background = #232136
 selection-foreground = #faf4ed
 
 macos-titlebar-style = hidden
 macos-option-as-alt = left
+
+# Ghostty's auto secure-input latches macOS EnableSecureEventInput() whenever it
+# thinks a password prompt is on screen. While that is on, *all* CGEventTaps are
+# blind, so skhd stops seeing hotkeys entirely (it even refuses to start).
+# Toggle it manually from the command palette when actually typing a secret.
+macos-auto-secure-input = false
+macos-secure-input-indication = true
 
 keybind = alt+left=unbind
 keybind = alt+right=unbind

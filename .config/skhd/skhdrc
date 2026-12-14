@@ -5,16 +5,8 @@ alt - k : yabai -m window --focus north || yabai -m display --focus north
 alt - l : yabai -m window --focus east || yabai -m display --focus east
 
 # Navigation across spaces
-alt - 1 : yabai -m space --focus 1
-alt - 2 : yabai -m space --focus 2
-alt - 3 : yabai -m space --focus 3
-alt - 4 : yabai -m space --focus 4
-alt - 5 : yabai -m space --focus 5
-alt - 6 : yabai -m space --focus 6
-alt - 7 : yabai -m space --focus 7
-alt - 8 : yabai -m space --focus 8
-alt - 9 : yabai -m space --focus 9
-alt - 0 : yabai -m space --focus 10
+# alt-1..0: native macOS "Switch to Desktop N" (System Settings > Keyboard Shortcuts > Mission Control).
+# ponytail: yabai SA broken on macOS 27.2 (asmvik/yabai#2832); restore `yabai -m space --focus N` binds once fixed.
 
 # Moving windows
 shift + alt - h : yabai -m window --warp west
@@ -61,6 +53,9 @@ alt - r         : yabai -m space --rotate 270
 shift + alt - x : yabai -m space --mirror x-axis
 shift + alt - y : yabai -m space --mirror y-axis
 
+# Toggle the current space between bsp and stack
+alt - space : yabai -m space --layout $(yabai -m query --spaces --space | jq -r 'if .type == "bsp" then "stack" else "bsp" end')
+
 # Set insertion point for focused container
 shift + lctrl + alt - h : yabai -m window --insert west
 shift + lctrl + alt - j : yabai -m window --insert south
@@ -68,9 +63,7 @@ shift + lctrl + alt - k : yabai -m window --insert north
 shift + lctrl + alt - l : yabai -m window --insert east
 
 # Float / Unfloat window
-shift + alt - space : \
-    yabai -m window --toggle float; \
-    yabai -m window --toggle border
+shift + alt - space : yabai -m window --toggle float
 
 # Make window fullscreen (fills display, stays yabai-managed)
 alt - f         : yabai -m window --toggle zoom-fullscreen
@@ -79,9 +72,10 @@ alt - f         : yabai -m window --toggle zoom-fullscreen
 shift + alt - r : yabai --restart-service --config ~/.config/yabai/yabairc
 
 # ===== Window stacks =========================
-# Cycle focus through windows stacked in the same tile
-alt - a                 : yabai -m window --focus stack.next
-shift + alt - a         : yabai -m window --focus stack.prev
+# Cycle focus through windows stacked in the same tile (wraps). One query picks the
+# target, so the wrap doesn't pay for a failed `stack.next` round trip first.
+alt - a                 : yabai -m query --windows --space | jq -r '(map(select(."has-focus"))[0]) as $f | map(select(."stack-index" > 0 and .frame == $f.frame)) | sort_by(."stack-index") | (map(.id) | index($f.id)) as $i | if $i == null then empty else .[($i + 1) % length].id end' | xargs -r yabai -m window --focus
+shift + alt - a         : yabai -m query --windows --space | jq -r '(map(select(."has-focus"))[0]) as $f | map(select(."stack-index" > 0 and .frame == $f.frame)) | sort_by(."stack-index") | (map(.id) | index($f.id)) as $i | if $i == null then empty else .[$i - 1].id end' | xargs -r yabai -m window --focus
 # Next created/warped window stacks onto the focused one
 shift + lctrl + alt - a : yabai -m window --insert stack
 
