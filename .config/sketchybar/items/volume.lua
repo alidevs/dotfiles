@@ -56,7 +56,7 @@ local volume_icon = sbar.add("item", "volume_icon", {
 sbar.add("bracket", "status", { "volume_icon", "battery", "brew" }, {
   background = {
     color = colors.bg1,
-    border_color = colors.bg2,
+    border_color = colors.pill_border,
     border_width = 2,
   },
 })

@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <time.h>
 
-static const char TOPPROC[32] = { "/bin/ps -Aceo pid,pcpu,comm -r" }; 
+static const char TOPPROC[32] = { "/bin/ps -Aceo comm -r" };
 static const char FILTER_PATTERN[16] = { "com.apple." };
 
 struct cpu {
@@ -67,26 +67,15 @@ static inline void cpu_update(struct cpu* cpu) {
 
     fgets(line, sizeof(line), file);
     fgets(line, sizeof(line), file);
+    line[strcspn(line, "\n")] = '\0';
 
-    char* start = strstr(line, FILTER_PATTERN);
+    // Drop a "com.apple." prefix, then cap at 16 chars + "..." so the name
+    // fits over the graph and the CPU block clears the laptop notch.
+    char* name = strncmp(line, FILTER_PATTERN, strlen(FILTER_PATTERN)) == 0
+                 ? line + strlen(FILTER_PATTERN) : line;
     char topproc[32];
-    uint32_t caret = 0;
-    for (int i = 0; i < sizeof(line); i++) {
-      if (start && i == start - line) {
-        i+=9;
-        continue;
-      }
-
-      if (caret >= 28 && caret <= 30) {
-        topproc[caret++] = '.';
-        continue;
-      }
-      if (caret > 30) break;
-      topproc[caret++] = line[i];
-      if (line[i] == '\0') break;
-    }
-
-    topproc[31] = '\0';
+    if (strlen(name) > 16) snprintf(topproc, sizeof(topproc), "%.16s...", name);
+    else snprintf(topproc, sizeof(topproc), "%s", name);
 
     pclose(file);
 

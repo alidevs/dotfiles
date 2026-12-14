@@ -95,22 +95,23 @@ static inline void mach_receive_message(mach_port_t port, struct mach_buffer* bu
   }
 }
 
-static inline char* mach_send_message(mach_port_t port, char* message, uint32_t len) {
+static inline void mach_send_message(mach_port_t port, char* message, uint32_t len) {
   if (!message || !port) {
-    return NULL;
+    return;
   }
 
   mach_port_t response_port;
   mach_port_name_t task = mach_task_self();
   if (mach_port_allocate(task, MACH_PORT_RIGHT_RECEIVE,
                                &response_port          ) != KERN_SUCCESS) {
-    return NULL;
+    return;
   }
 
   if (mach_port_insert_right(task, response_port,
                                    response_port,
                                    MACH_MSG_TYPE_MAKE_SEND)!= KERN_SUCCESS) {
-    return NULL;
+    mach_port_mod_refs(task, response_port, MACH_PORT_RIGHT_RECEIVE, -1);
+    return;
   }
 
   struct mach_message msg = { 0 };
@@ -138,13 +139,13 @@ static inline char* mach_send_message(mach_port_t port, char* message, uint32_t 
            MACH_MSG_TIMEOUT_NONE,
            MACH_PORT_NULL              );
 
+  // The reply's out-of-line buffer and the reply port are freed here; nothing
+  // reads the reply, and keeping either leaked one VM region per update.
   struct mach_buffer buffer = { 0 };
   mach_receive_message(response_port, &buffer, true);
   if (buffer.message.descriptor.address)
-    return (char*)buffer.message.descriptor.address;
-  mach_msg_destroy(&buffer.message.header);
-
-  return NULL;
+    mach_msg_destroy(&buffer.message.header);
+  mach_port_destruct(task, response_port, -1, 0);
 }
 
 #pragma clang diagnostic push
@@ -190,7 +191,7 @@ static inline bool mach_server_begin(struct mach_server* mach_server, mach_handl
 }
 #pragma clang diagnostic pop
 
-static inline char* sketchybar(char* message) {
+static inline void sketchybar(char* message) {
   uint32_t message_length = strlen(message) + 1;
   char formatted_message[message_length + 1];
 
@@ -214,12 +215,7 @@ static inline char* sketchybar(char* message) {
 
   formatted_message[caret] = '\0';
   if (!g_mach_port) g_mach_port = mach_get_bs_port();
-  char* response = mach_send_message(g_mach_port,
-                                     formatted_message,
-                                     caret + 1          );
-
-  if (response) return response;
-  else return (char*)"";
+  mach_send_message(g_mach_port, formatted_message, caret + 1);
 }
 
 static inline void event_server_begin(mach_handler event_handler, char* bootstrap_name) {

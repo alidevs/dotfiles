@@ -1,4 +1,4 @@
--- SF Symbols / glyph icons (ported from icons.sh)
+-- SF Symbols / glyph icons
 return {
   loading = "􀖇",
   separator = "􀆊",
@@ -28,15 +28,5 @@ return {
     fullscreen_zoom = "􀏜",
     parent_zoom = "􀥃",
     float = "􀢌",
-    grid = "􀧍",
-  },
-
-  spotify = {
-    back = "􀊎",
-    play = "􀊄",
-    pause = "􀊆",
-    next = "􀊐",
-    shuffle = "􀊝",
-    repeat_ = "􀊞",
   },
 }

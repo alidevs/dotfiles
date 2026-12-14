@@ -33,8 +33,8 @@ sbar.default({
   popup = {
     background = {
       border_width = 2,
-      corner_radius = 9,
       border_color = colors.popup.border,
+      corner_radius = 9,
       color = colors.popup.bg,
       shadow = { drawing = true },
     },

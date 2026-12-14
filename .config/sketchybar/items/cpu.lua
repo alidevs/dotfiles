@@ -39,7 +39,8 @@ sbar.add("item", "cpu.percent", {
   mach_helper = settings.helper,
 })
 
-sbar.add("graph", "cpu.sys", 75, {
+-- 50 wide (not 75) so the CPU block clears the laptop notch
+sbar.add("graph", "cpu.sys", 50, {
   position = "right",
   width = 0,
   graph = {
@@ -55,7 +56,7 @@ sbar.add("graph", "cpu.sys", 75, {
   },
 })
 
-sbar.add("graph", "cpu.user", 75, {
+sbar.add("graph", "cpu.user", 50, {
   position = "right",
   graph = {
     color = colors.blue,

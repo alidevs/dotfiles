@@ -1,18 +1,36 @@
 local colors = require("colors")
 local icons = require("icons")
+local icon_map = require("icon_map")
 local settings = require("settings")
+local wm = require("wm")
 
--- Highlight the focused space and collapse its app-icon strip (port of space.sh)
+-- Custom event triggered by the user's yabai signals (or Vela's, while it runs)
+sbar.add("event", "windows_on_spaces")
+
+-- Each space is a token: number + its app icons, no boxes. The focused space
+-- becomes a solid iris chip (cream ink); hovering tints the others.
+local selected_space = {}
 local function space_selection(env)
   local selected = env.SELECTED == "true"
-  local width = selected and 0 or "dynamic"
+  selected_space[env.NAME] = selected
   sbar.animate("tanh", 15, function()
     sbar.set(env.NAME, {
       icon = { highlight = selected },
-      label = { width = width },
+      label = { highlight = selected },
+      background = { color = selected and colors.magenta or colors.transparent },
     })
   end)
 end
+
+local function space_hover(env)
+  if selected_space[env.NAME] then return end
+  sbar.set(env.NAME, {
+    background = { color = env.SENDER == "mouse.entered" and colors.bg2 or colors.transparent },
+  })
+end
+
+-- macOS key codes for 1..9, 0 (⌥N = native "Switch to Desktop N", IDs 118–127)
+local desktop_keys = { 18, 19, 20, 21, 23, 22, 26, 28, 25, 29 }
 
 -- Left click focuses, right click destroys the space (port of space.sh)
 local function space_click(env)
@@ -20,55 +38,106 @@ local function space_click(env)
     sbar.exec("yabai -m space --destroy " .. env.SID)
     sbar.trigger("space_change")
     sbar.trigger("windows_on_spaces")
-  else
-    sbar.exec("yabai -m space --focus " .. env.SID .. " 2>/dev/null")
+    return
   end
+  wm.vela_query(function(vela)
+    if vela then
+      -- Vela shows the Space itself, on whichever display has it.
+      for _, s in ipairs(vela.spaces) do
+        if s.index == tonumber(env.SID) then
+          sbar.exec(wm.vela .. " msg show-space " .. s.id)
+        end
+      end
+      return
+    end
+    -- ponytail: yabai's scripting addition is broken on macOS 27.2, so
+    -- `yabai -m space --focus` is a no-op; press the native ⌥N shortcut
+    -- instead (spaces 1–10 only). Restore the yabai call once it's fixed upstream.
+    local key = desktop_keys[tonumber(env.SID)]
+    if key then
+      sbar.exec("osascript -e 'tell application \"System Events\" to key code "
+        .. key .. " using option down'")
+    end
+  end)
 end
 
-local space_names = {}
 for sid = 1, 15, 1 do
   local name = "space." .. sid
-  space_names[sid] = name
 
   local space = sbar.add("space", name, {
     associated_space = sid,
     icon = {
       string = tostring(sid),
+      font = { family = "SF Pro Rounded", style = "Bold", size = 14.0 },
       padding_left = 10,
-      padding_right = 15,
-      highlight_color = colors.red,
+      padding_right = 10,
+      highlight_color = colors.black,
     },
-    padding_left = 2,
-    padding_right = 2,
+    background = { color = colors.transparent, height = 26, corner_radius = 8 },
+    padding_left = 1,
+    padding_right = 1,
     label = {
-      padding_right = 20,
-      -- App-icon strip, populated by yabai.sh (windows_on_spaces)
+      -- App-icon strip, populated by update_strips (windows_on_spaces)
       font = settings.app_font,
-      background = {
-        height = 26,
-        drawing = true,
-        color = colors.bg2,
-        corner_radius = 8,
-      },
+      color = colors.subtle,
+      highlight_color = colors.black,
+      padding_left = 0,
+      padding_right = 10,
+      y_offset = -1,
       drawing = false,
     },
   })
 
   space:subscribe("space_change", space_selection)
   space:subscribe("mouse.clicked", space_click)
+  space:subscribe({ "mouse.entered", "mouse.exited" }, space_hover)
 end
 
--- Bracket that draws the rounded background behind all spaces
-sbar.add("bracket", "spaces", space_names, {
-  background = {
-    color = colors.bg1,
-    border_color = colors.bg2,
-    border_width = 1,
-    corner_radius = 8,
-    height = 32,
-    drawing = true,
-  },
-})
+-- Fill a space's label with the icons of its apps (names); empty spaces show
+-- only their (greyed) number.
+local function set_strip(index, names)
+  table.sort(names)
+  local glyphs = {}
+  for _, app in ipairs(names) do
+    glyphs[#glyphs + 1] = icon_map[app] or ":default:"
+  end
+  local occupied = #names > 0
+  sbar.set("space." .. index, {
+    icon = { color = occupied and colors.white or colors.grey, padding_right = occupied and 6 or 10 },
+    label = { string = table.concat(glyphs, " "), drawing = occupied },
+  })
+end
+
+local function update_strips()
+  wm.vela_query(function(vela)
+    if vela then
+      for _, s in ipairs(vela.spaces) do
+        set_strip(s.index, s.apps)
+      end
+      return
+    end
+    sbar.exec("yabai -m query --spaces", function(spaces)
+      sbar.exec("yabai -m query --windows", function(windows)
+        if type(spaces) ~= "table" or type(windows) ~= "table" then return end
+
+        local apps = {}
+        for _, w in ipairs(windows) do
+          apps[w.space] = apps[w.space] or {}
+          apps[w.space][w.app] = true
+        end
+
+        for _, s in ipairs(spaces) do
+          local names = {}
+          for app in pairs(apps[s.index] or {}) do names[#names + 1] = app end
+          set_strip(s.index, names)
+        end
+      end)
+    end)
+  end)
+end
+
+sbar.add("item", "spaces.strips", { drawing = false, updates = true })
+  :subscribe({ "windows_on_spaces", "space_change", "forced" }, update_strips)
 
 -- Separator that creates a new yabai space on click
 local separator = sbar.add("item", "separator", {
@@ -79,7 +148,7 @@ local separator = sbar.add("item", "separator", {
       style = "Heavy",
       size = 16.0,
     },
-    color = colors.white,
+    color = colors.magenta,
   },
   padding_left = 15,
   padding_right = 15,

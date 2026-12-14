@@ -1,34 +1,36 @@
 -- Rose Pine Color Palette (Official)
 return {
-  black = 0xff191724,   -- base
-  white = 0xffe0def4,   -- text
-  red = 0xffeb6f92,     -- love
-  green = 0xff31748f,   -- pine
-  blue = 0xff9ccfd8,    -- foam
-  yellow = 0xfff6c177,  -- gold
-  orange = 0xffebbcba,  -- rose
-  magenta = 0xffc4a7e7, -- iris
-  grey = 0xff6e6a86,    -- muted
-  subtle = 0xff908caa,  -- subtle
-  overlay = 0xff26233a, -- overlay
+  -- Rosé Pine Dawn
+  black = 0xfffaf4ed,   -- base
+  white = 0xff575279,   -- text
+  red = 0xffb4637a,     -- love
+  green = 0xff286983,   -- pine
+  blue = 0xff56949f,    -- foam
+  yellow = 0xffea9d34,  -- gold
+  orange = 0xffd7827e,  -- rose
+  magenta = 0xff907aa9, -- iris
+  grey = 0xff9893a5,    -- muted
+  subtle = 0xff797593,  -- subtle
+  overlay = 0xfff2e9e1, -- overlay
   transparent = 0x00000000,
 
   -- General bar colors
   bar = {
-    bg = 0xff1f1d2e,     -- surface
-    border = 0xff403d52, -- highlight med
+    bg = 0x1fffffff,     -- liquid glass: nearly clear, the blur does the work
+    border = 0xb3ffffff, -- bright rim, the glass edge catching light
   },
 
   popup = {
-    bg = 0xff26233a,     -- overlay
-    border = 0xff908caa, -- subtle
+    bg = 0xfffbfaff,
+    border = 0xffe6e1f0,
   },
 
-  -- overlay / highlight_med with transparency
-  bg1 = 0x9026233a,
-  bg2 = 0x90403d52,
+  -- pills sit lighter than the bar, like active Chrome tabs
+  bg1 = 0xe0f8f6fd,
+  bg2 = 0xffd3cbe5,
+  pill_border = 0x80d3cbe5, -- lighter than bg2, only for pill outlines
 
-  shadow = 0xff191724,
+  shadow = 0xff9893a5,
 
   -- Helper to add transparency to a color
   with_alpha = function(color, alpha)

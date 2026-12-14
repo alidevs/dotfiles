@@ -10,14 +10,17 @@ package.cpath = package.cpath
 
 sbar = require("sketchybar")
 
--- Start the compiled C helper (CPU provider). The colors it color-codes the
--- CPU% with are read via getenv(), so they must be exported here (this mirrors
--- the old colors.sh exports). Kill any previous instance, rebuild, relaunch.
+-- Start the compiled C helper (CPU provider). It reads the colors for the
+-- CPU% via getenv(), so export them from colors.lua. Kill any previous
+-- instance, rebuild, relaunch.
+local colors = require("colors")
+local settings = require("settings")
 os.execute(
-  "export RED=0xffeb6f92 ORANGE=0xffebbcba YELLOW=0xfff6c177 LABEL_COLOR=0xffe0def4; "
+  string.format("export RED=0x%08x ORANGE=0x%08x YELLOW=0x%08x LABEL_COLOR=0x%08x; ",
+    colors.red, colors.orange, colors.yellow, colors.white)
   .. "killall helper >/dev/null 2>&1; "
   .. "cd \"$HOME/.config/sketchybar/helper\" && make >/dev/null 2>&1 && "
-  .. "(\"$HOME/.config/sketchybar/helper/helper\" git.felix.helper >/dev/null 2>&1 &)"
+  .. "(\"$HOME/.config/sketchybar/helper/helper\" " .. settings.helper .. " >/dev/null 2>&1 &)"
 )
 
 -- Unload the macOS on-screen indicator overlay for volume changes

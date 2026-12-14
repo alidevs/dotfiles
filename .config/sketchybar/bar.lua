@@ -1,17 +1,21 @@
 local colors = require("colors")
 
--- Equivalent to the --bar domain
+-- Liquid glass, approximated: sketchybar has no NSGlassEffectView, so a
+-- floating capsule with heavy blur, a near-clear fill and a bright rim.
+-- height + y_offset = 40 keeps the window manager's top padding unchanged.
 sbar.bar({
-  height = 40,
-  color = colors.with_alpha(colors.bar.bg, 0.94),
+  height = 36,
+  color = colors.bar.bg,
+  border_color = colors.bar.border,
+  border_width = 1,
   shadow = false,
   position = "top",
   sticky = true,
-  padding_right = 10,
-  padding_left = 10,
-  corner_radius = 0,
-  y_offset = 0,
-  margin = 0,
-  blur_radius = 40,
+  padding_right = 8,
+  padding_left = 8,
+  corner_radius = 14,
+  y_offset = 4,
+  margin = 8,
+  blur_radius = 60,
   notch_width = 0,
 })
