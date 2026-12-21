@@ -18,3 +18,7 @@ map("n", "<leader>lc", ":Laravel composer<cr>", { desc = "Laravel composer" })
 map("n", "<leader>fml", ":CellularAutomaton make_it_rain<cr>", { desc = "Make it rain" })
 
 map("x", "p", '"_dP', { desc = "Paste without overwriting clipboard" })
+
+map({ "n", "x" }, "<leader>ct", function()
+  vim.lsp.buf.code_action({ context = { only = { "refactor.rewrite.addTags" } }, apply = true })
+end, { desc = "Add struct tags" })
